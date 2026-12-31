@@ -1,0 +1,156 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; background: #02040a; color: #bfefff;
+    font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
+#webgl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+#markers { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.marker { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap;
+    text-shadow: 0 0 6px #000; font-size: 11px; letter-spacing: .18em; }
+.marker::before { content: ""; display: block; width: 7px; height: 7px; margin: 0 auto 6px;
+    border: 1px solid #5fe6ff; transform: rotate(45deg); }
+.marker span { display: block; opacity: .65; font-size: 10px; }
+
+[hidden] { display: none !important; }
+#hud { position: fixed; inset: 0; pointer-events: none; font-size: 12px; }
+#hud small { display: block; font-size: 10px; letter-spacing: .16em; opacity: .75; }
+#hud h4 { font-weight: 400; letter-spacing: .22em; font-size: 13px; margin: 2px 0; }
+.panel { position: absolute; width: 210px; padding: 9px 13px; background: rgba(4, 14, 26, .55);
+    border: 1px solid rgba(95, 230, 255, .18); border-left: 2px solid #5fe6ff; }
+.bar { height: 4px; background: rgba(95, 230, 255, .16); margin: 3px 0 7px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #5fe6ff; transform-origin: left; }
+.bar i.warn { background: #ff9b3d; }
+.warning { color: #ff9b3d; }
+.mission { left: 16px; top: 16px; }
+.near { right: 16px; top: 16px; }
+.near p { opacity: .75; line-height: 1.4; }
+.target { right: 16px; top: 128px; border-left-color: #ff9b3d; }
+.flight { left: 16px; bottom: 34px; }
+.flight b { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.flight b + span { margin-left: 6px; opacity: .7; }
+.weapons { right: 16px; bottom: 34px; }
+.weapons [data-laserrow], .weapons [data-missilerow] { opacity: .45; }
+.weapons .selected { opacity: 1 !important; }
+.radar { position: absolute; left: 240px; bottom: 34px; width: 150px; height: 150px; }
+.top-center { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); text-align: center; width: 420px; max-width: 45vw; }
+.top-center canvas { width: 100%; }
+.message { margin-top: 8px; letter-spacing: .25em; text-shadow: 0 0 8px #000; }
+.prompt { position: absolute; left: 50%; bottom: 24%; transform: translateX(-50%); padding: 9px 20px;
+    background: rgba(4, 14, 26, .7); border: 1px solid #5fe6ff; letter-spacing: .25em; white-space: nowrap; animation: pulse 1.8s infinite; }
+.prompt kbd { border: 1px solid currentColor; padding: 1px 7px; margin-right: 6px; }
+@keyframes pulse { 50% { box-shadow: 0 0 18px rgba(95, 230, 255, .55); } }
+.reticle, .bracket { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.reticle::after { content: ""; position: absolute; width: 16px; height: 16px; left: -8px; top: -8px;
+    border: 1px solid rgba(190, 245, 255, .8); border-radius: 50%; box-shadow: 0 0 0 7px rgba(95, 230, 255, .08); }
+.bracket::after { content: ""; position: absolute; width: 40px; height: 40px; left: -20px; top: -20px; border: 1px solid #5fe6ff;
+    clip-path: polygon(0 0, 30% 0, 30% 8%, 8% 8%, 8% 30%, 0 30%, 0 70%, 8% 70%, 8% 92%, 30% 92%, 30% 100%, 0 100%, 0 0, 70% 0, 100% 0, 100% 30%, 92% 30%, 92% 8%, 70% 8%, 70% 0, 100% 70%, 100% 100%, 70% 100%, 70% 92%, 92% 92%, 92% 70%); }
+.bracket.hostile::after { border-color: #ff5a3a; }
+.bracket.offscreen::after { width: 12px; height: 12px; left: -6px; top: -6px; clip-path: none; transform: rotate(45deg); background: currentColor; }
+.hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 96vw;
+    font-size: 10px; letter-spacing: .05em; opacity: .55; text-align: center; }
+
+/* Cockpit view: the dashboard shows speed, boost, hull, weapons and radar */
+#hud.cockpit .flight, #hud.cockpit .weapons, #hud.cockpit .radar, #hud.cockpit .hint { display: none; }
+#hud.cockpit .panel { background: rgba(10, 60, 80, .25); border-color: rgba(95, 230, 255, .3); }
+#hud.cockpit .prompt { bottom: 34%; }
+
+@media (max-width: 900px) {
+    .panel { width: 150px; padding: 6px 9px; }
+    .near p, .hint, .top-center { display: none; }
+    .radar { left: 16px; bottom: 200px; width: 110px; height: 110px; }
+    .near, .target { right: 8px; } .mission, .flight { left: 8px; } .weapons { right: 8px; }
+}
+
+/* Planet exploration */
+#portfolio { position: fixed; inset: 0; display: flex; justify-content: flex-end; pointer-events: none; animation: arrive .9s .35s both; }
+@keyframes arrive { from { opacity: 0; transform: translateX(40px); } }
+.sheet { pointer-events: auto; user-select: text; width: min(640px, 56vw); height: 100%; display: flex; flex-direction: column;
+    padding: 36px 40px; background: linear-gradient(90deg, rgba(3, 10, 20, .7), rgba(3, 10, 20, .94) 30%);
+    border-left: 1px solid var(--accent); }
+.sheet header small { color: var(--accent); letter-spacing: .2em; font-size: 11px; }
+.sheet h1 { font-weight: 200; font-size: 32px; letter-spacing: .04em; margin: 6px 0 14px; }
+.sheet button, .action { font: inherit; font-size: 12px; letter-spacing: .12em; color: inherit; background: none; cursor: pointer;
+    border: 1px solid var(--accent); padding: 8px 16px; text-decoration: none; display: inline-block; }
+.sheet button:hover, .action:hover, .sheet button:focus-visible, .action:focus-visible,
+.sheet button.active, .sheet button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.sample { margin-top: 14px; color: #ffb266; font-size: 12px; }
+.sheet nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.sheet .body { overflow-y: auto; min-height: 0; line-height: 1.65; font-size: 14px; padding-right: 8px; }
+.sheet .body p { margin-bottom: 12px; }
+.sheet h3 { font-weight: 500; font-size: 15px; margin: 6px 0; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
+.facts dt { color: var(--accent); }
+.filters, .contact-row, .tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card { border: 1px solid rgba(255, 255, 255, .12); border-top: 2px solid var(--accent); padding: 14px; background: rgba(255, 255, 255, .03); }
+.tags span { font-size: 11px; padding: 1px 8px; border: 1px solid rgba(255, 255, 255, .2); }
+.tags.large span { font-size: 13px; padding: 5px 12px; border-color: var(--accent); }
+.unset { opacity: .5; font-size: 12px; }
+.email { font-size: 20px; font-weight: 300; width: 100%; }
+.timeline { list-style: none; border-left: 1px solid var(--accent); padding-left: 20px; }
+.timeline li { position: relative; margin-bottom: 18px; }
+.timeline li::before { content: ""; position: absolute; left: -24.5px; top: 6px; width: 8px; height: 8px; background: var(--accent); transform: rotate(45deg); }
+.timeline small { color: var(--accent); letter-spacing: .15em; }
+/* Per-planet character */
+.theme-forge h1 { font-weight: 700; text-transform: uppercase; }
+.theme-archive .sheet { font-family: Georgia, "Times New Roman", serif; }
+.theme-signal h1, .theme-signal header small { font-family: Consolas, ui-monospace, monospace; }
+.theme-frontier .card { border-style: dashed; }
+.theme-frontier .sheet { border-left-style: dashed; }
+
+@media (max-aspect-ratio: 1/1) {
+    #portfolio { flex-direction: column; justify-content: flex-end; }
+    .sheet { width: 100%; height: 66%; padding: 20px; border-left: 0; border-top: 1px solid var(--accent); background: rgba(3, 10, 20, .93); }
+    .sheet h1 { font-size: 22px; }
+}
+
+#pause { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; background: rgba(2, 6, 14, .75); text-align: center; line-height: 2; }
+#pause[hidden] { display: none; }
+#pause h2 { font-weight: 200; letter-spacing: .6em; }
+#pause button { background: none; color: inherit; border: 1px solid #5fe6ff; padding: 10px 34px;
+    letter-spacing: .3em; cursor: pointer; }
+#pause button:hover, #pause button:focus-visible { background: rgba(95, 230, 255, .15); }
+#pause { overflow-y: auto; }
+#pause .index { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 90vw; }
+#pause .index button { padding: 6px 14px; font-size: 11px; }
+
+/* Music player: above the HUD, planet screens and pause menu */
+#music { position: fixed; left: 16px; top: 92px; z-index: 10; font-size: 12px; }
+#music button { font: inherit; font-size: 11px; letter-spacing: .1em; color: inherit; cursor: pointer;
+    background: rgba(4, 14, 26, .75); border: 1px solid rgba(95, 230, 255, .4); padding: 6px 12px; }
+#music button:hover, #music button:focus-visible, #music button[aria-pressed="true"], #music li button.active { background: rgba(95, 230, 255, .25); }
+#music > button { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#music [data-panel] { width: 260px; margin-top: 6px; padding: 12px; background: rgba(4, 14, 26, .93); border-left: 2px solid #5fe6ff; }
+#music header { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; }
+#music header strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#music input[type="range"] { width: 100%; accent-color: #5fe6ff; }
+#music .times { display: flex; justify-content: space-between; font-size: 10px; opacity: .7; }
+#music .row { display: flex; gap: 6px; margin-top: 8px; }
+#music .row button { flex: 1; }
+#music label { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 10px; letter-spacing: .15em; }
+#music ol { list-style: none; margin-top: 10px; max-height: min(200px, 28vh); overflow-y: auto; }
+#music li button { width: 100%; text-align: left; border-width: 0 0 1px; }
+#music li button.broken { opacity: .4; text-decoration: line-through; }
+@media (max-width: 900px) { #music { left: 8px; top: 96px; } }
+
+/* Loading screen, title and hangar */
+#loading { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 22px; background: #02040a; transition: opacity .7s, visibility .7s; }
+#loading.done { opacity: 0; visibility: hidden; }
+#loading h1, #intro h1 { font-weight: 200; letter-spacing: .55em; margin-right: -.55em; font-size: clamp(34px, 8vw, 84px); }
+#loading .track { width: min(320px, 70vw); height: 2px; background: rgba(95, 230, 255, .18); }
+#loading i { display: block; height: 100%; background: #5fe6ff; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+#loading small { letter-spacing: .3em; font-size: 10px; opacity: .7; }
+#intro { position: fixed; inset: 0; z-index: 5; text-align: center; text-shadow: 0 0 12px #000; }
+#intro [data-title-screen], #intro [data-hangar] { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; }
+#intro [data-title-screen] { justify-content: space-between; padding: 12vh 16px 10vh;
+    background: linear-gradient(rgba(2, 4, 10, .75), transparent 35%, transparent 65%, rgba(2, 4, 10, .75)); }
+#intro [data-title-screen] p { letter-spacing: .6em; font-size: 12px; margin-bottom: auto; }
+#intro [data-hangar] { justify-content: space-between; padding: 6vh 16px 5vh; }
+#intro h2 { font-weight: 200; letter-spacing: .4em; font-size: clamp(16px, 3vw, 26px); }
+#intro button { font: inherit; color: inherit; cursor: pointer; letter-spacing: .3em; padding: 12px 26px;
+    background: rgba(4, 14, 26, .7); border: 1px solid rgba(95, 230, 255, .5); }
+#intro button:hover, #intro button:focus-visible, #intro button[aria-pressed="true"] { background: rgba(95, 230, 255, .25); border-color: #5fe6ff; }
+#intro .dock { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#intro [data-ships] { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#intro [data-launch] { padding: 14px 60px; border-color: #5fe6ff; }

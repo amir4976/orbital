@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ORBITAL — Beyond the Horizon</title>
+</head>
+<body>
+    <canvas id="webgl"></canvas>
+    <div id="loading">
+        <h1>ORBITAL</h1>
+        <div class="track"><i data-progress></i></div>
+        <small data-status>LOADING</small>
+    </div>
+    <div id="intro" hidden>
+        <div data-title-screen>
+            <h1>ORBITAL</h1>
+            <p>BEYOND THE HORIZON</p>
+            <button type="button" data-start>START JOURNEY</button>
+        </div>
+        <div data-hangar hidden>
+            <h2>SELECT YOUR SPACESHIP</h2>
+            <div class="dock">
+                <p data-description></p>
+                <p data-warning class="warning" hidden></p>
+                <div data-ships></div>
+                <button type="button" data-launch>LAUNCH</button>
+            </div>
+        </div>
+    </div>
+    <div id="markers"></div>
+    <div id="hud">
+        <div class="top-center"><canvas data-compass></canvas><div data-message class="message" hidden></div></div>
+        <div class="panel mission"><small>MISSION</small><div data-mission></div><div data-stats></div></div>
+        <div class="panel near" data-near><small>NEAREST BODY · <span data-nrange></span></small><h4 data-nname></h4><p data-ntext></p></div>
+        <div class="panel target" data-target hidden><small>TARGET · <span data-trange></span></small><h4 data-tname></h4><div class="bar" data-thealthrow><i data-thealth></i></div></div>
+        <div class="panel flight">
+            <div><b data-speed>0</b><span>m/s</span></div>
+            <div class="bar"><i data-speedbar></i></div>
+            <small>BOOST <span data-boosttext></span></small><div class="bar"><i data-boost></i></div>
+            <small>HULL <span data-hulltext></span></small><div class="bar"><i data-hull></i></div>
+        </div>
+        <canvas class="radar" data-radar></canvas>
+        <div class="panel weapons">
+            <small>WEAPON · Q</small><h4 data-wname></h4>
+            <div data-laserrow><small>LASER ENERGY</small><div class="bar"><i data-energy></i></div></div>
+            <div data-missilerow><small>MISSILE READY</small><div class="bar"><i data-missile></i></div></div>
+        </div>
+        <div class="prompt" data-prompt hidden><kbd>E</kbd> EXPLORE <span data-pname></span></div>
+        <div class="reticle" data-reticle></div>
+        <div class="bracket" data-bracket hidden></div>
+        <div class="hint">W/S thrust · A/D turn · ↑↓ pitch · ←→ roll · SPACE boost · SHIFT brake · CLICK/J fire · Q weapon · F target · E explore · V view · M music · P pause</div>
+    </div>
+
+    <div id="music">
+        <button type="button" data-open aria-expanded="false">♪ MUSIC · M</button>
+        <div data-panel hidden>
+            <header><strong data-title></strong><button type="button" data-close aria-label="Close music player">×</button></header>
+            <p data-empty>No music yet. Add audio files to the project's <b>music</b> folder.</p>
+            <div data-controls>
+                <input type="range" data-seek min="0" max="1000" value="0" aria-label="Track position">
+                <div class="times"><span data-elapsed>0:00</span><span data-duration>0:00</span></div>
+                <div class="row">
+                    <button type="button" data-previous>PREV</button>
+                    <button type="button" data-play>PLAY</button>
+                    <button type="button" data-next>NEXT</button>
+                </div>
+                <div class="row">
+                    <button type="button" data-replay>REPLAY</button>
+                    <button type="button" data-repeat aria-pressed="false">REPEAT ONE</button>
+                </div>
+                <label>VOLUME <input type="range" data-volume min="0" max="1" step="0.01"></label>
+                <ol data-list></ol>
+            </div>
+            <label>ENGINE &amp; EFFECTS <input type="range" data-sfx min="0" max="1" step="0.01"></label>
+        </div>
+    </div>
+
+    <section id="portfolio" hidden aria-labelledby="portfolio-title">
+        <div class="sheet">
+            <header>
+                <small data-kicker></small>
+                <h1 id="portfolio-title" data-title></h1>
+                <button type="button" data-close>RETURN TO SHIP · ESC</button>
+            </header>
+            <p class="sample" data-sample>Sample content. Edit src/Experience/Portfolio/PlanetData.js to make it yours.</p>
+            <nav data-tabs role="tablist"></nav>
+            <div class="body" data-body></div>
+        </div>
+    </section>
+
+    <div id="pause" hidden>
+        <h2>PAUSED</h2>
+        <p>W accelerate · S reverse · A/D turn · ↑/↓ pitch · ←/→ roll<br>SPACE boost · SHIFT brake · V camera · right-drag look · wheel zoom<br>Left click or J fire · Q switch weapon · F target · E explore</p>
+        <button type="button" data-resume>RESUME</button>
+        <button type="button" data-change-ship>CHANGE SHIP</button>
+        <button type="button" data-hostiles>HOSTILE DRONES: ON</button>
+        <small>OPEN A SECTION DIRECTLY</small>
+        <div class="index" data-index></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
