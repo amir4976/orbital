@@ -1,72 +1,182 @@
-# ORBITAL — Beyond the Horizon (Phases 1–6)
 
-## Run
-Needs Node 20.19+ or 22.12+.
 
-    npm install
-    npm run dev
+# 🪐 ORBITAL — Beyond the Horizon
 
-Open the address Vite prints. `npm run build` creates the production site in `dist/`.
+### A Portfolio Beyond the Ordinary.
 
-## Controls
+ORBITAL is an immersive 3D interactive portfolio built with **Three.js** and **WebGL**. Instead of browsing through traditional portfolio pages, visitors pilot a spaceship through a miniature solar system, discovering projects, skills, experience, and experiments along the way.
+
+Explore the universe. Discover the work. Go beyond the horizon.
+
+---
+
+## 🚀 Overview
+
+ORBITAL transforms a traditional developer portfolio into an interactive space exploration experience.
+
+Each planet represents a different section of the portfolio, while the spaceship acts as the visitor's way of navigating the world.
+
+The experience combines real-time 3D rendering, custom shaders, physics-based movement, cinematic presentation, and interactive gameplay elements.
+
+## ✨ Features
+
+- **Interactive Space Exploration** — Freely pilot a spaceship through a 3D solar system.
+- **Dual Camera System** — Switch between first-person cockpit and third-person chase camera.
+- **Custom Spaceship** — Fly and control a spaceship with responsive movement and physics.
+- **Boost System** — Accelerate and travel through space at higher speeds.
+- **Combat System** — Engage enemies, fire weapons, and destroy asteroids.
+- **Targeting System** — Lock onto planets, enemies, and objects.
+- **Interactive Radar** — Track nearby objects and navigate through space.
+- **Dynamic Space Environment** — Explore planets, asteroid fields, and distant celestial objects.
+- **Immersive Audio** — Engine sounds, environmental effects, and an in-game radio experience.
+- **Portfolio Exploration** — Discover projects, skills, background, and contact information through different planets.
+
+## 🪐 The Solar System
+
+Every destination represents a different part of the developer's journey.
+
+| Destination | Portfolio Section | Description |
+|---|---|---|
+| Nexus | About | Discover the developer behind ORBITAL. |
+| Forge | Projects | Explore creative and technical projects. |
+| Archive | Skills & Experience | Browse technologies and development experience. |
+| Signal | Contact | Establish communication. |
+| Frontier | Experiments | Discover ideas and future explorations. |
+
+## 🎮 Controls
+
 | Key | Action |
 |---|---|
-| W / S | Accelerate / decelerate and reverse |
-| A / D | Turn |
-| Up / Down | Pitch |
-| Left / Right | Roll |
-| Space | Boost |
-| Shift | Brake |
-| V | Cockpit / chase view |
-| Right-drag, wheel | Look around, camera distance |
-| Left click or J | Fire |
-| Q | Switch lasers / missiles |
-| F | Cycle targets |
-| M | Music player |
-| E | Explore the nearby planet, or return |
-| P or Esc | Pause: hostiles on/off, open any section directly |
+| W / ↑ | Move Forward |
+| S / ↓ | Move Backward |
+| A / ← | Turn Left |
+| D / → | Turn Right |
+| Shift | Boost |
+| V | Switch Camera |
+| Mouse | Camera Control |
+| Mouse Click | Interact / Fire |
+ 
+*Controls may change as development progresses.*
 
-## Music
-Copy audio files (.mp3, .ogg, .wav, .m4a, .flac) into the `music` folder, then run `npm run dev`
-or `npm run build`. They appear in the player (button on the left, or M) with their file names as titles.
-Nothing plays until the visitor presses play.
+## 🛠️ Built With
 
-## Sound effects
-Engine, boost, laser, missile and explosion sounds are generated in code (`Audio/AudioManager.js`).
-They start after the first key press or click. Volume: the "Engine & effects" slider in the music panel (M).
+- **Three.js** — Real-time 3D rendering.
+- **JavaScript** — Core application logic.
+- **WebGL** — Hardware-accelerated graphics.
+- **GLSL** — Custom shaders and visual effects.
+- **Vite** — Development server and build tooling.
+- **HTML5 & CSS3** — Interface and HUD.
 
-## Your own ships and engine sounds
-All three ships are defined in `src/Experience/Ship/ships.js`, one block each.
-- Model: copy a `.glb` into `public/models`, set `model: 'file.glb'`.
-- Gas, lasers, missile, cockpit camera: `nozzles`, `muzzles`, `missileLaunch`, `cockpitEye`.
-  Set `showMarkers: true` to see the points while adjusting.
-- Engine sound: copy a loop into `public/sounds`, set `engine.file`. Without a file the sound is
-  generated, shaped by `engine.pitch`, `volume` and `wave`.
+## 📂 Project Structure
 
-## Put your content in
-Edit `src/Experience/Portfolio/PlanetData.js`: your name, email, links, projects, skills and history.
-Set `profile.isSample` to `false` when done. Links left empty show as "not set".
+```text
+ORBITAL/
+├── public/
+│   ├── models/
+│   ├── textures/
+│   ├── audio/
+│   └── images/
+│
+├── src/
+│   ├── Experience/
+│   │   ├── Camera/
+│   │   ├── Renderer/
+│   │   ├── World/
+│   │   ├── Ship/
+│   │   ├── Combat/
+│   │   ├── Physics/
+│   │   ├── Audio/
+│   │   └── UI/
+│   │
+│   ├── Shaders/
+│   ├── styles/
+│   └── main.js
+│
+├── index.html
+├── package.json
+└── README.md
+```
 
-## How the files connect
-- `main.js` creates `Experience`, which creates every system and updates them in order.
-  Its `state` is `flight`, `explore` or `paused`.
-- `Ship/` turns keys into intentions, runs the fixed 120 Hz physics and handles weapons and hull.
-- `Camera/CameraController` blends the chase, cockpit and exploration shots. Cameras only read the ship.
-- `Combat/CombatManager` owns lasers, missiles, explosions and enemy drones (all pooled).
-- `Gameplay/` finds the nearest planet, tracks your target and records visited planets.
-- `UI/HUD` composes speed, radar, compass and target readouts.
-- `Portfolio/PortfolioManager` enters and leaves a planet; `UI/PortfolioInterface` builds the screen.
-- World sizes, orbits and colors: `World/solarSystemConfig.js`.
+*The structure above is an illustrative overview and may differ from the current implementation.*
 
-## Test checklist
-1. Fly, boost and press V: speed carries across both views.
-2. Hold click or J at an asteroid: it breaks apart and the laser energy drains.
-3. Press Q, then F on a target, then fire: the missile homes in.
-4. Fly away from all planets for about 30 seconds: a drone arrives. Planets are safe zones.
-5. Near a planet press E; read, switch tabs, press Esc. You resume where you were.
-6. Press P: everything freezes, and each section can be opened from the menu.
+## ⚙️ Getting Started
 
-`?quality=low` or `?quality=high` forces a quality level. `?debug` exposes `window.orbital`.
+### Requirements
 
-## Not built yet
-Ambient space audio, UI sounds and mini-missions (rest of Phase 7). Full intro cinematic, touch controls and final polish (Phase 8).
+- Node.js
+- npm
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/amir4976/orbital.git
+```
+
+Navigate to the project:
+
+```bash
+cd orbital
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open the local URL provided by Vite in your browser.
+
+### Production Build
+
+```bash
+npm run build
+```
+
+Preview the production build:
+
+```bash
+npm run preview
+```
+
+## 🛰️ Development Status
+
+<sub>Currently in active development.</sub>
+
+ORBITAL is an evolving experiment in creative development, interactive storytelling, and real-time 3D experiences.
+
+Planned explorations include:
+
+- More explorable locations and celestial objects.
+- Advanced space environments and visual effects.
+- Improved spaceship physics and flight mechanics.
+- Expanded combat and side activities.
+- More interactive portfolio destinations.
+
+## 👨‍🚀 Creator
+
+**Amir H. Ahmadi**
+
+Creative Developer interested in building immersive digital experiences, interactive 3D worlds, and creative web applications.
+
+- GitHub: [@amir4976](https://github.com/amir4976)
+
+## 📜 License
+
+This project is currently a personal creative project. Licensing and third-party asset credits will be added as the project develops.
+
+---
+
+<p align="center">
+  <strong>ORBITAL — BEYOND THE HORIZON</strong>
+  <br/>
+  <em>Not just a portfolio. An entire universe to explore.</em>
+</p>
+
